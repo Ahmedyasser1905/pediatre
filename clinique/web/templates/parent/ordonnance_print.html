@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Ordonnance — {{ consultation.enfant.get_nom_complet() }}{% endblock %}
+
+{% block content %}
+<section class="page-head no-print">
+  <h1>Ordonnance médicale</h1>
+  <div class="quick-actions">
+    <button type="button" class="btn btn-primary print-btn">Imprimer l'ordonnance</button>
+    <a href="{{ url_for('parent.dossier_medical', enfant_id=consultation.enfant.id) }}" class="btn btn-outline">← Retour au dossier</a>
+  </div>
+</section>
+
+<section class="card printable-doc ordonnance-sheet">
+  <div class="ordo-header">
+    <div>
+      <h2>CLINIQUE PÉDIATRIQUE</h2>
+      <p>Dr. {{ consultation.pediatre.get_nom_complet() }} — {{ consultation.pediatre.specialite }}</p>
+      <p class="muted">Matricule : {{ consultation.pediatre.matricule }}</p>
+    </div>
+    <div class="ordo-meta">
+      <p><strong>Date :</strong> {{ ordonnance.date_emission.strftime('%d/%m/%Y') }}</p>
+      <p><strong>Patient :</strong> {{ consultation.enfant.get_nom_complet() }} ({{ consultation.enfant.get_age() }} ans)</p>
+    </div>
+  </div>
+  <hr>
+  <h3>Médicaments prescrits</h3>
+  <ol class="ordo-meds">
+    {% for med in ordonnance.medicaments %}
+      <li>{{ med }}</li>
+    {% endfor %}
+  </ol>
+  <h3>Posologie</h3>
+  <p class="ordo-posologie">{{ ordonnance.posologie }}</p>
+</section>
+{% endblock %}

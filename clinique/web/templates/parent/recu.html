@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Reçu {{ facture.numero }} — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head no-print">
+  <h1>Reçu de paiement — {{ facture.numero }}</h1>
+  <div class="quick-actions">
+    <button type="button" class="btn btn-primary print-btn">Imprimer</button>
+    <a href="{{ url_for('parent.mes_factures') }}" class="btn btn-outline">← Retour aux factures</a>
+  </div>
+</section>
+
+<section class="card printable-doc">
+  <pre class="doc-pre">{{ recu }}</pre>
+</section>
+{% endblock %}

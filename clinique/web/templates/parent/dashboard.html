@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Accueil Parent — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Bonjour, {{ current_parent.get_nom_complet() }}</h1>
+    <p class="muted">Enfants inscrits : {{ nb_enfants }} &bull; Rendez-vous à venir : {{ nb_rdv_a_venir }}</p>
+  </div>
+  <div class="quick-actions">
+    <a href="{{ url_for('parent.prendre_rdv') }}" class="btn btn-primary">+ Prendre un RDV</a>
+    <a href="{{ url_for('parent.mes_enfants') }}" class="btn btn-outline">Mes enfants</a>
+  </div>
+</section>
+
+<div class="grid-2 dashboard-grid">
+  <section class="card">
+    <h2>Prochain rendez-vous</h2>
+    {% if prochain_rdv %}
+      <div class="rdv-highlight">
+        <div class="rdv-highlight-top">
+          <span class="rdv-date">{{ prochain_rdv.date.strftime('%d/%m/%Y') }} à {{ prochain_rdv.heure.strftime('%H:%M') }}</span>
+          <span class="badge badge-{{ prochain_rdv.statut.value }}">{{ prochain_rdv.statut.value }}</span>
+        </div>
+        <p><strong>Enfant :</strong> {{ prochain_rdv.enfant.get_nom_complet() }}</p>
+        <p><strong>Pédiatre :</strong> Dr. {{ prochain_rdv.pediatre.get_nom_complet() }} ({{ prochain_rdv.pediatre.specialite }})</p>
+        <p><strong>Motif :</strong> {{ prochain_rdv.motif }}</p>
+        <div class="card-actions">
+          <a href="{{ url_for('parent.mes_rdv') }}" class="btn btn-sm btn-outline">Gérer mes rendez-vous</a>
+        </div>
+      </div>
+    {% else %}
+      <p class="muted">Aucun rendez-vous à venir pour le moment.</p>
+      <a href="{{ url_for('parent.prendre_rdv') }}" class="btn btn-sm btn-primary">Réserver un créneau</a>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head-row">
+      <h2>Notifications récentes</h2>
+      <span class="badge-pill">{{ unread_count }} non lue(s)</span>
+    </div>
+    {% if notifs %}
+      <ul class="notif-preview">
+        {% for n in notifs %}
+          <li class="{% if not n.is_read %}unread{% endif %}">
+            <span>{{ n.message }}</span>
+            <small class="muted">{{ n.created_at[:16].replace('T', ' ') }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('parent.notifications') }}" class="btn btn-sm btn-outline">Voir toutes les notifications</a>
+    {% else %}
+      <p class="muted">Aucune notification pour le moment.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

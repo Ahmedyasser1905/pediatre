@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dossier médical de {{ enfant.get_nom_complet() }} — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Dossier médical — {{ enfant.get_nom_complet() }}</h1>
+    <p class="muted">
+      Numéro : <strong>{{ dossier.numero }}</strong> &bull;
+      Âge : {{ enfant.get_age() }} ans &bull;
+      Allergies : {{ enfant.allergies|join(', ') if enfant.allergies else 'Aucune' }}
+    </p>
+  </div>
+  <a href="{{ url_for('parent.mes_enfants') }}" class="btn btn-outline">← Retour</a>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Antécédents médicaux <small class="muted">(lecture seule)</small></h2>
+    {% if dossier.antecedents %}
+      <ul class="clean-list">
+        {% for ant in dossier.antecedents %}
+          <li>{{ ant }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucun antécédent enregistré.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Vaccinations <small class="muted">(lecture seule)</small></h2>
+    {% if dossier.get_vaccinations() %}
+      <ul class="clean-list">
+        {% for vac in dossier.get_vaccinations() %}
+          <li>{{ vac }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucune vaccination enregistrée.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card section-spacer">
+  <h2>Historique des consultations</h2>
+  {% if consultations %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Pédiatre</th>
+            <th>Poids</th>
+            <th>Diagnostic</th>
+            <th>Documents</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in consultations %}
+            <tr>
+              <td>{{ c.date.strftime('%d/%m/%Y') }}</td>
+              <td>Dr. {{ c.pediatre.get_nom_complet() }}</td>
+              <td>{{ '%.1f'|format(c.poids) }} kg</td>
+              <td>{{ c.diagnostic }}</td>
+              <td class="doc-links">
+                <a href="{{ url_for('parent.compte_rendu', consultation_id=c.id) }}" class="btn btn-sm btn-outline">
+                  Compte-rendu
+                </a>
+                {% if c.ordonnance %}
+                  <a href="{{ url_for('parent.ordonnance_imprimer', consultation_id=c.id) }}" class="btn btn-sm btn-primary">
+                    Ordonnance
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Aucune consultation enregistrée pour cet enfant.</p>
+  {% endif %}
+</section>
+{% endblock %}

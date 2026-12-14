@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Mes rendez-vous — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Mes rendez-vous</h1>
+  <a href="{{ url_for('parent.prendre_rdv') }}" class="btn btn-primary">+ Nouveau RDV</a>
+</section>
+
+<section id="mes-rdv-page" class="card" data-page="mes-rdv" data-today="{{ today_iso }}">
+  <div id="rdv-feedback" class="alert hidden"></div>
+
+  <div class="tabs-bar">
+    <button type="button" class="tab-btn active" data-tab="a-venir">À venir (<span id="count-a-venir">{{ a_venir|length }}</span>)</button>
+    <button type="button" class="tab-btn" data-tab="historique">Historique (<span id="count-historique">{{ historique|length }}</span>)</button>
+  </div>
+
+  <div id="tab-a-venir" class="tab-panel active">
+    <div id="list-a-venir" class="rdv-cards">
+      {% if a_venir %}
+        {% for rdv in a_venir %}
+          <article class="rdv-card" data-rdv-id="{{ rdv.id }}">
+            <div class="rdv-card-head">
+              <strong>{{ rdv.date.strftime('%d/%m/%Y') }} à {{ rdv.heure.strftime('%H:%M') }}</strong>
+              <span class="badge badge-{{ rdv.statut.value }}">{{ rdv.statut.value }}</span>
+            </div>
+            <p><strong>Enfant :</strong> {{ rdv.enfant.get_nom_complet() }}</p>
+            <p><strong>Pédiatre :</strong> Dr. {{ rdv.pediatre.get_nom_complet() }}</p>
+            <p><strong>Motif :</strong> {{ rdv.motif }}</p>
+            <div class="rdv-card-actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline btn-reprogram"
+                data-id="{{ rdv.id }}"
+                data-pediatre-id="{{ rdv.pediatre.id }}"
+                data-date="{{ rdv.date.isoformat() }}"
+                data-version="{{ rdv.version }}"
+                data-label="{{ rdv.enfant.get_nom_complet() }} — Dr. {{ rdv.pediatre.get_nom_complet() }}"
+              >
+                Reprogrammer
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-danger btn-cancel-rdv"
+                data-id="{{ rdv.id }}"
+                data-version="{{ rdv.version }}"
+              >
+                Annuler
+              </button>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="muted">Aucun rendez-vous à venir.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="tab-historique" class="tab-panel hidden">
+    <div id="list-historique" class="rdv-cards">
+      {% if historique %}
+        {% for rdv in historique %}
+          <article class="rdv-card">
+            <div class="rdv-card-head">
+              <strong>{{ rdv.date.strftime('%d/%m/%Y') }} à {{ rdv.heure.strftime('%H:%M') }}</strong>
+              <span class="badge badge-{{ rdv.statut.value }}">{{ rdv.statut.value }}</span>
+            </div>
+            <p><strong>Enfant :</strong> {{ rdv.enfant.get_nom_complet() }}</p>
+            <p><strong>Pédiatre :</strong> Dr. {{ rdv.pediatre.get_nom_complet() }}</p>
+            <p><strong>Motif :</strong> {{ rdv.motif }}</p>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="muted">Aucun rendez-vous dans l'historique.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Modal Reprogrammer -->
+<div id="reprog-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reprog-title">
+  <div class="modal-backdrop" id="reprog-backdrop"></div>
+  <div class="modal-dialog card">
+    <div class="modal-head">
+      <h2 id="reprog-title">Reprogrammer le rendez-vous</h2>
+      <button type="button" id="reprog-close" class="btn btn-sm btn-outline">✕</button>
+    </div>
+    <p id="reprog-subtitle" class="muted"></p>
+    <div id="reprog-error" class="alert alert-error hidden"></div>
+    <div class="field">
+      <label for="reprog-date">Nouvelle date</label>
+      <input id="reprog-date" type="date" min="{{ today_iso }}">
+    </div>
+    <div class="field">
+      <label>Nouveau créneau disponible</label>
+      <div id="reprog-slots" class="slots-grid"></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="reprog-confirm" class="btn btn-primary">Valider le changement</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

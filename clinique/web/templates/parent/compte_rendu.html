@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Compte-rendu médical — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head no-print">
+  <h1>Compte-rendu de consultation</h1>
+  <div class="quick-actions">
+    <button type="button" class="btn btn-primary print-btn">Imprimer</button>
+    <a href="{{ url_for('parent.dossier_medical', enfant_id=consultation.enfant.id) }}" class="btn btn-outline">← Retour au dossier</a>
+  </div>
+</section>
+
+<section class="card printable-doc">
+  <pre class="doc-pre">{{ texte }}</pre>
+</section>
+{% endblock %}

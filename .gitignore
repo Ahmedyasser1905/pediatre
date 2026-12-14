@@ -1,0 +1,22 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local SQLite database, WAL files, and generated Flask secret
+clinique/data/*.db
+clinique/data/*.db-wal
+clinique/data/*.db-shm
+clinique/data/*.pkl
+clinique/data/.secret
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

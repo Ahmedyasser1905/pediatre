@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Mes notifications</h1>
+    <p class="muted">Non lues : <span id="page-unread-count">{{ unread_count }}</span></p>
+  </div>
+  <div class="quick-actions">
+    <button type="button" id="mark-all-read-btn" class="btn btn-primary btn-sm">
+      Tout marquer comme lu
+    </button>
+    <a href="{{ url_for('parent.dashboard') }}" class="btn btn-outline btn-sm">← Accueil</a>
+  </div>
+</section>
+
+<section id="notifications-page" class="card" data-page="notifications">
+  <div id="notifications-list">
+    {% if notifications %}
+      <ul class="notif-list">
+        {% for n in notifications %}
+          <li class="notif-row {% if not n.is_read %}unread{% endif %}" data-notif-id="{{ n.id }}">
+            <div class="notif-body">
+              <p>{{ n.message }}</p>
+              <small class="muted">{{ n.created_at[:19].replace('T', ' ') }} &bull; {{ n.type }}</small>
+            </div>
+            <div class="notif-actions">
+              {% if not n.is_read %}
+                <button type="button" class="btn btn-sm btn-primary mark-read-btn" data-id="{{ n.id }}">
+                  Marquer comme lu
+                </button>
+              {% else %}
+                <span class="badge badge-TERMINE">Lu</span>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucune notification disponible.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

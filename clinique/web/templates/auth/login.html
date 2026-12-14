@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Connexion — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="card auth-card">
+    <h1>Portail Parent</h1>
+    <p class="muted">Connectez-vous pour gérer les rendez-vous et le suivi de vos enfants.</p>
+
+    <form method="post" action="{{ url_for('auth.login') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="email">Adresse email</label>
+        <input id="email" name="email" type="email" value="{{ email or '' }}" required autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Pas encore de compte ? <a href="{{ url_for('auth.register') }}">Créer un compte parent</a></p>
+      <p class="demo-hint">Démo : <code>parent1@demo.dz</code> / <code>Demo12345!</code></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

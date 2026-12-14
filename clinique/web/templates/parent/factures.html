@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mes factures — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Mes factures</h1>
+    <p class="muted">Le règlement des factures s'effectue auprès du secrétariat de la clinique.</p>
+  </div>
+</section>
+
+<section class="card" data-page="factures">
+  {% if factures %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>N° Facture</th>
+            <th>Date</th>
+            <th>Enfant</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in factures %}
+            <tr>
+              <td><strong>{{ f.numero }}</strong></td>
+              <td>{{ f.date_emission.strftime('%d/%m/%Y') }}</td>
+              <td>{{ f.consultation.enfant.get_nom_complet() if f.consultation else '-' }}</td>
+              <td>{{ '%.2f'|format(f.montant) }} €</td>
+              <td><span class="badge badge-{{ f.statut.value }}">{{ f.statut.value }}</span></td>
+              <td>
+                {% if f.statut.value == 'PAYEE' %}
+                  <a href="{{ url_for('parent.voir_recu', facture_id=f.id) }}" class="btn btn-sm btn-primary">Voir le reçu</a>
+                {% else %}
+                  <span class="muted">À régler sur place</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Aucune facture enregistrée pour vos enfants.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Mes enfants — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1>Mes enfants</h1>
+</section>
+
+<div class="grid-asym">
+  <section class="card">
+    <h2>Enfants inscrits</h2>
+    {% if enfants %}
+      <div class="children-list">
+        {% for enfant in enfants %}
+          <article class="child-item">
+            <div class="child-main">
+              <h3>{{ enfant.get_nom_complet() }}</h3>
+              <p class="muted">
+                Né(e) le {{ enfant.date_naissance.strftime('%d/%m/%Y') }} ({{ enfant.get_age() }} ans) &bull;
+                Sexe : {{ enfant.sexe }} &bull;
+                Dossier : <strong>{{ enfant.dossier_medical.numero }}</strong>
+              </p>
+              <p>
+                <strong>Allergies :</strong>
+                {{ enfant.allergies|join(', ') if enfant.allergies else 'Aucune' }}
+              </p>
+            </div>
+            <div class="child-actions">
+              <a href="{{ url_for('parent.dossier_medical', enfant_id=enfant.id) }}" class="btn btn-sm btn-primary">
+                Dossier médical
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline edit-child-btn"
+                data-id="{{ enfant.id }}"
+                data-nom="{{ enfant.nom }}"
+                data-prenom="{{ enfant.prenom }}"
+                data-dob="{{ enfant.date_naissance.isoformat() }}"
+                data-sexe="{{ enfant.sexe }}"
+                data-allergies="{{ enfant.allergies|join(', ') }}"
+              >
+                Modifier
+              </button>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Aucun enfant inscrit pour le moment.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 id="child-form-title">Inscrire un enfant</h2>
+    <form id="child-form" method="post" action="{{ url_for('parent.mes_enfants') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="child-prenom">Prénom</label>
+        <input id="child-prenom" name="prenom" type="text" required>
+      </div>
+      <div class="field">
+        <label for="child-nom">Nom</label>
+        <input id="child-nom" name="nom" type="text" required>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="child-dob">Date de naissance</label>
+          <input id="child-dob" name="date_naissance" type="date" max="{{ today_iso }}" required>
+        </div>
+        <div class="field">
+          <label for="child-sexe">Sexe</label>
+          <select id="child-sexe" name="sexe">
+            <option value="M">M</option>
+            <option value="F">F</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="child-allergies">Allergies (séparées par des virgules)</label>
+        <input id="child-allergies" name="allergies" type="text" placeholder="ex. Arachides, Pénicilline">
+      </div>
+
+      <div class="card-actions">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <button type="button" id="child-form-reset" class="btn btn-outline hidden">Annuler la modification</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

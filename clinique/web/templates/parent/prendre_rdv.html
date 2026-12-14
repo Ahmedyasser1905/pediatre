@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Prendre un rendez-vous — Clinique Pédiatrique{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Prendre un rendez-vous</h1>
+    <p class="muted">Réservez un créneau en 5 étapes simples.</p>
+  </div>
+  <a href="{{ url_for('parent.mes_rdv') }}" class="btn btn-outline">Mes rendez-vous</a>
+</section>
+
+{% if not enfants %}
+  <section class="card">
+    <p>Vous devez d'abord inscrire un enfant avant de prendre un rendez-vous.</p>
+    <a href="{{ url_for('parent.mes_enfants') }}" class="btn btn-primary">Inscrire un enfant</a>
+  </section>
+{% else %}
+<section id="booking-app" class="card booking-card">
+  <div id="booking-feedback" class="alert hidden"></div>
+
+  <div class="steps-grid">
+    <div class="step-box">
+      <span class="step-num">1</span>
+      <div class="field">
+        <label for="book-enfant">Choisir l'enfant</label>
+        <select id="book-enfant">
+          {% for e in enfants %}
+            <option value="{{ e.id }}">{{ e.get_nom_complet() }} ({{ e.get_age() }} ans)</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <span class="step-num">2</span>
+      <div class="field">
+        <label for="book-pediatre">Choisir le pédiatre</label>
+        <select id="book-pediatre">
+          {% for p in pediatres %}
+            <option value="{{ p.id }}">Dr. {{ p.get_nom_complet() }} — {{ p.specialite }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <span class="step-num">3</span>
+      <div class="field">
+        <label for="book-date">Choisir la date</label>
+        <input id="book-date" type="date" value="{{ default_date }}" min="{{ today_iso }}" required>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-section">
+    <div class="step-title-row">
+      <span class="step-num">4</span>
+      <h2>Choisir un créneau disponible</h2>
+      <button type="button" id="reload-slots-btn" class="btn btn-sm btn-outline">Actualiser les créneaux</button>
+    </div>
+    <div id="slots-container" class="slots-grid">
+      <p class="muted">Chargement des créneaux disponibles...</p>
+    </div>
+    <p id="selected-slot-text" class="muted"></p>
+  </div>
+
+  <div class="step-section">
+    <div class="step-title-row">
+      <span class="step-num">5</span>
+      <h2>Motif de la consultation et confirmation</h2>
+    </div>
+    <div class="field">
+      <label for="book-motif">Motif (obligatoire)</label>
+      <input id="book-motif" type="text" placeholder="ex. Fièvre persistante, visite de suivi, vaccination..." maxlength="200">
+    </div>
+    <div class="booking-submit-row">
+      <button type="button" id="confirm-booking-btn" class="btn btn-primary btn-lg">
+        Confirmer le rendez-vous
+      </button>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

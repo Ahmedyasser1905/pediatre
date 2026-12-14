@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Clinique Pédiatrique — Portail Parent{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-authenticated="{{ '1' if current_parent else '0' }}" data-parent-id="{{ current_parent.id if current_parent else '' }}">
+  <header class="navbar no-print">
+    <div class="container navbar-inner">
+      <a class="brand" href="{{ url_for('parent.dashboard') if current_parent else url_for('auth.login') }}">
+        Clinique Pédiatrique
+      </a>
+      {% if current_parent %}
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Menu">☰</button>
+      <nav id="nav-menu" class="nav-links">
+        <a href="{{ url_for('parent.dashboard') }}">Accueil</a>
+        <a href="{{ url_for('parent.prendre_rdv') }}">Prendre RDV</a>
+        <a href="{{ url_for('parent.mes_rdv') }}">Mes RDV</a>
+        <a href="{{ url_for('parent.mes_enfants') }}">Mes enfants</a>
+        <a href="{{ url_for('parent.mes_factures') }}">Mes factures</a>
+        <a href="{{ url_for('parent.notifications') }}" class="bell-link" aria-label="Notifications">
+          🔔 <span id="notif-badge" class="badge-count {% if unread_notifications_count == 0 %}hidden{% endif %}">{{ unread_notifications_count }}</span>
+        </a>
+        <a href="{{ url_for('auth.change_password') }}" class="nav-muted">Mot de passe</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-light">Déconnexion</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list no-print">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
