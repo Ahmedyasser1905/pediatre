@@ -3,6 +3,17 @@
 
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
   const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : "";
+  let pollTimerId = null;
+
+  function handleUnauthorized() {
+    if (pollTimerId !== null) {
+      clearInterval(pollTimerId);
+      pollTimerId = null;
+    }
+    if (window.location.pathname !== "/login" && window.location.pathname !== "/register") {
+      window.location.assign("/login");
+    }
+  }
 
   async function apiFetch(url, options) {
     const opts = options ? Object.assign({}, options) : {};
@@ -15,6 +26,10 @@
     }
     opts.headers = headers;
     const response = await fetch(url, opts);
+    if (response.status === 401) {
+      handleUnauthorized();
+      return { ok: false, status: 401, data: null };
+    }
     let data = null;
     try {
       data = await response.json();
@@ -625,17 +640,19 @@
     async function pollNotifications() {
       if (lastNotifId === null) {
         const initRes = await apiFetch("/api/notifications?after_id=0");
+        if (initRes.status === 401) return false;
         if (initRes.ok && initRes.data) {
           updateBell(initRes.data.unread_count || 0);
           persistLastNotifId(initRes.data.last_id || 0);
         }
-        return;
+        return true;
       }
 
       const res = await apiFetch(
         "/api/notifications?after_id=" + encodeURIComponent(lastNotifId)
       );
-      if (!res.ok || !res.data) return;
+      if (res.status === 401) return false;
+      if (!res.ok || !res.data) return true;
 
       updateBell(res.data.unread_count || 0);
       const newItems = res.data.items || [];
@@ -650,13 +667,15 @@
         persistLastNotifId(res.data.last_id || lastNotifId);
         if (refreshNotifsFn) await refreshNotifsFn();
       }
+      return true;
     }
 
     async function pollChanges() {
       if (reprogModal && !reprogModal.classList.contains("hidden")) {
         return;
       }
-      await pollNotifications();
+      const keepGoing = await pollNotifications();
+      if (!keepGoing) return;
 
       const res = await apiFetch("/api/changes");
       if (!res.ok || !res.data) return;
@@ -674,6 +693,6 @@
     }
 
     pollChanges();
-    setInterval(pollChanges, 5000);
+    pollTimerId = setInterval(pollChanges, 5000);
   }
 })();
